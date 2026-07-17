@@ -412,7 +412,7 @@ async function performHTMLExport(quiz) {
   if (!quiz) return;
   let templateText;
   if (chrome.runtime && chrome.runtime.getURL) {
-    const response = await fetch(chrome.runtime.getURL('template_quiz.html'));
+    const response = await fetch(chrome.runtime.getURL('src/templates/quiz-template.html'));
     templateText = await response.text();
   } else {
     showToast("Interactive HTML export is only available inside the extension.", "info");
@@ -623,7 +623,7 @@ async function ensureScriptsInjected(tabId) {
     try {
       chrome.scripting.executeScript({
         target: { tabId, allFrames: true },
-        files: ['utils.js', 'content.js']
+        files: ['src/utils.js', 'src/content.js']
       }, () => {
         // Silently consume errors (e.g. restricted frames)
         if (chrome.runtime.lastError) { /* ignore */ }

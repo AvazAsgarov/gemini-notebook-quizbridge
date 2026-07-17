@@ -4,24 +4,20 @@
 # Usage:  powershell -ExecutionPolicy Bypass -File .\package-extension.ps1
 
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
+# Script lives in scripts/ — operate on the repository root.
+Set-Location (Split-Path $PSScriptRoot -Parent)
 
 # Read the version from manifest.json
 $manifest = Get-Content -Raw -Path 'manifest.json' | ConvertFrom-Json
 $version = $manifest.version
 $zipName = "QuizBridge-v$version.zip"
 
-# Allowlist of shipped files/folders (manifest.json must sit at the ZIP root)
+# Allowlist of shipped files/folders (manifest.json must sit at the ZIP root).
+# Everything else — tests/, docs/, scripts/, *.md — is intentionally excluded.
 $include = @(
   'manifest.json',
-  'background.js',
-  'content.js',
-  'utils.js',
-  'popup.html',
-  'popup.js',
-  'styles.css',
-  'template_quiz.html',
-  'icons',
+  'src',
+  'assets',
   'lib'
 )
 

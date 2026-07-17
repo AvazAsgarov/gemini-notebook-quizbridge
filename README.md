@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="icons/icon128.png" alt="QuizBridge logo" width="88" height="88">
+<img src="assets/icons/icon128.png" alt="QuizBridge logo" width="88" height="88">
 
 # QuizBridge
 
@@ -106,7 +106,7 @@ Creating Forms in *your* Drive requires *your own* OAuth client — it's free:
 3. Create an **OAuth Client ID** → type **Chrome Extension** → paste your extension's ID.
 4. Put the client ID into `manifest.json` under `oauth2.client_id`, then reload the extension.
 
-📖 Full walkthrough, including pinning a stable extension ID: **[publishing_guide.md](publishing_guide.md)**
+📖 Full walkthrough, including pinning a stable extension ID: **[docs/publishing-guide.md](docs/publishing-guide.md)**
 
 ---
 
@@ -152,16 +152,35 @@ Every export is passed through a sanitizer that strips product branding and repa
 ### Project structure
 
 ```
-├── manifest.json          # MV3 config: permissions, OAuth, content scripts
-├── popup.html/js          # Popup UI, export generators, Forms API, cross-frame orchestration
-├── content.js             # Runs in BOTH frames: Studio detection + quiz scraping
-├── utils.js               # Shared parser & sanitizer (used by popup AND content)
-├── template_quiz.html     # Template for the interactive HTML export
-├── styles.css             # Popup styling (light + dark)
-├── lib/                   # Bundled jsPDF + Unicode font — no CDN at runtime
-├── tests/                 # Node test suites + DOM fixtures
-└── package-extension.ps1  # Builds a clean Web Store ZIP
+gemini-notebook-quizbridge/
+├── manifest.json                   # MV3 config — must stay at the root (Chrome requirement)
+│
+├── src/                            # ── Extension source ──
+│   ├── background.js               # Service worker
+│   ├── content.js                  # Injected into BOTH frames: Studio detection + quiz scraping
+│   ├── utils.js                    # Shared parser & sanitizer (used by popup AND content)
+│   ├── popup/
+│   │   ├── popup.html              # Popup markup
+│   │   ├── popup.js                # UI, export generators, Forms API, cross-frame orchestration
+│   │   └── popup.css               # Popup styling (light + dark)
+│   └── templates/
+│       └── quiz-template.html      # Template injected for the interactive HTML export
+│
+├── assets/icons/                   # Toolbar icons (16 / 48 / 128)
+├── lib/                            # Bundled jsPDF + Unicode font — no CDN at runtime
+│
+├── tests/                          # ── Verification (not shipped) ──
+│   ├── test_exports.js             # Export & sanitization logic
+│   ├── test_interactive_scraper.js # E2E scraper vs. a mock DOM
+│   ├── test_edge_cases.js          # Parsing, LaTeX, Unicode, Forms payloads, injection safety
+│   └── fixtures/                   # Captured DOM used by the suites
+│
+├── docs/                           # Screenshots, demo, publishing guide
+└── scripts/
+    └── package-extension.ps1       # Builds a clean Web Store ZIP (src + assets + lib only)
 ```
+
+> Only `manifest.json`, `src/`, `assets/`, and `lib/` are packaged into the published extension — `tests/`, `docs/`, and `scripts/` stay in the repo.
 
 ---
 
@@ -178,7 +197,7 @@ node tests/test_edge_cases.js          # 45 — parsing, LaTeX, Unicode, Forms p
 Syntax check — note `node -c` **silently ignores every argument after the first**, so loop:
 
 ```bash
-for f in popup.js content.js background.js utils.js; do node --check "$f" || echo "FAILED: $f"; done
+for f in src/*.js src/popup/popup.js; do node --check "$f" || echo "FAILED: $f"; done
 ```
 
 Package for the Chrome Web Store (allowlist-based; refuses to run if a credential file is present):
@@ -193,7 +212,7 @@ powershell -ExecutionPolicy Bypass -File .\package-extension.ps1
 
 All parsing, sanitization, and file generation happen **locally in your browser**. No quiz data touches any server — the single exception is the **Google Forms** export, which sends the quiz directly to Google's official Forms API using your own account, only when you click that button.
 
-No analytics. No tracking. No third-party servers. [Read the code](popup.js).
+No analytics. No tracking. No third-party servers. [Read the code](src/popup/popup.js).
 
 ## 🤝 Contributing
 

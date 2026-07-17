@@ -8,7 +8,7 @@ console.log("NotebookLM Quiz Export Logic Test Suite");
 console.log("=============================================================\n");
 
 // Read files
-const popupJsCode = fs.readFileSync(path.resolve(__dirname, '../popup.js'), 'utf8');
+const popupJsCode = fs.readFileSync(path.resolve(__dirname, '../src/popup/popup.js'), 'utf8');
 
 // Helper to extract a function declaration from JS code dynamically
 function extractFunctionBody(code, funcName) {
@@ -32,7 +32,7 @@ function extractFunctionBody(code, funcName) {
 }
 
 // Read utilsJS code
-const utilsJsCode = fs.readFileSync(path.resolve(__dirname, '../utils.js'), 'utf8');
+const utilsJsCode = fs.readFileSync(path.resolve(__dirname, '../src/utils.js'), 'utf8');
 
 // Evaluate utilsJsCode in the current global scope so de-duplicated functions can call each other
 eval(utilsJsCode);

@@ -10,7 +10,7 @@ This guide details how to load the **QuizBridge** extension locally, configure t
 2. Go to the Extensions page by typing `chrome://extensions/` in the URL bar.
 3. Enable **Developer mode** in the top-right corner using the toggle switch.
 4. Click the **Load unpacked** button in the top-left corner.
-5. Select the `zealous-fermi` folder where your extension files reside.
+5. Select the project root (the folder containing `manifest.json`).
 6. The extension is now loaded! You can pin it to your toolbar.
 7. *Note the Extension ID* (e.g., `abcdefghijklmnopqrstuvwxyzabcdef`). You will need this ID to get your Google OAuth client ID.
 
@@ -52,7 +52,7 @@ Since the extension creates Google Forms directly in your users' Google Drive, y
 6. Google will display your **Client ID** (a long string ending in `.apps.googleusercontent.com`). Copy it!
 
 ### Step 4: Update the manifest.json File
-1. Open the [manifest.json](file:///C:/Users/avaza/Documents/antigravity/zealous-fermi/manifest.json) file in your code editor.
+1. Open `manifest.json` (repo root) in your code editor.
 2. Find the `"oauth2"` block:
    ```json
    "oauth2": {

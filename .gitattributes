@@ -1,0 +1,20 @@
+# Normalize line endings: LF in the repository, native in working copies.
+* text=auto
+
+# Explicit binaries — never diff or normalize these.
+*.png binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.zip binary
+
+# Third-party bundled libraries (jsPDF + embedded Unicode font).
+# Marked vendored so GitHub's language stats reflect OUR code, not the ~1 MB
+# base64 font blob, and so they're excluded from diffs by default.
+lib/** linguist-vendored
+
+# Captured DOM fixtures are recorded data, not hand-written source.
+tests/fixtures/** linguist-generated
+
+# Documentation shouldn't count toward language statistics.
+docs/** linguist-documentation

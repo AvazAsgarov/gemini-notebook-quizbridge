@@ -240,8 +240,8 @@ function parseHTMLToMockDOM(htmlString) {
 // ================= 2. LOADING AND SANDBOX SETUP =================
 
 const htmlContent = fs.readFileSync(path.resolve(__dirname, 'fixtures/mock_notebooklm_quiz.html'), 'utf8');
-const utilsJsCode = fs.readFileSync(path.resolve(__dirname, '../utils.js'), 'utf8');
-const contentJsCode = fs.readFileSync(path.resolve(__dirname, '../content.js'), 'utf8');
+const utilsJsCode = fs.readFileSync(path.resolve(__dirname, '../src/utils.js'), 'utf8');
+const contentJsCode = fs.readFileSync(path.resolve(__dirname, '../src/content.js'), 'utf8');
 
 function createSandbox(currentBodyContent = '') {
   const root = parseHTMLToMockDOM(currentBodyContent);

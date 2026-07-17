@@ -12,10 +12,10 @@ console.log("QuizBridge Edge-Case Test Suite");
 console.log("=============================================================\n");
 
 // ---- Load utils.js into this scope ----
-eval(fs.readFileSync(path.resolve(__dirname, '../utils.js'), 'utf8'));
+eval(fs.readFileSync(path.resolve(__dirname, '../src/utils.js'), 'utf8'));
 
 // ---- Extract standalone functions from popup.js ----
-const popupJsCode = fs.readFileSync(path.resolve(__dirname, '../popup.js'), 'utf8');
+const popupJsCode = fs.readFileSync(path.resolve(__dirname, '../src/popup/popup.js'), 'utf8');
 function extractFunctionBody(code, funcName) {
   const regex = new RegExp(`(?:async\\s+)?function\\s+${funcName}\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
   const match = regex.exec(code);
@@ -328,8 +328,8 @@ function makeContentContext(appDataJson) {
   };
   ctx.window.document = documentStub;
   vm.createContext(ctx);
-  const utilsCode = fs.readFileSync(path.resolve(__dirname, '../utils.js'), 'utf8');
-  const contentCode = fs.readFileSync(path.resolve(__dirname, '../content.js'), 'utf8');
+  const utilsCode = fs.readFileSync(path.resolve(__dirname, '../src/utils.js'), 'utf8');
+  const contentCode = fs.readFileSync(path.resolve(__dirname, '../src/content.js'), 'utf8');
   vm.runInContext(utilsCode + '\n' + contentCode + '\n;this.__scrape = scrapeQuizFromAppData;', ctx);
   return ctx;
 }
