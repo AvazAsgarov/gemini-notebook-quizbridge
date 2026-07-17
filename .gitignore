@@ -8,6 +8,9 @@ client_secret_*.json
 
 # ---- Agent / orchestration metadata (not part of the extension) ----
 .agents/
+PROJECT.md
+CLAUDE.md
+AI_DEVELOPMENT_HISTORY.md
 
 # ---- Local scratch and sample export output ----
 # NOTE: tests/ is intentionally NOT ignored — the suites ship with the repo so
