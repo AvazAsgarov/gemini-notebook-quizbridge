@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mock Google NotebookLM Interface</title>
+</head>
+<body>
+
+  <!-- ================= TIER 1: FEATURE COVERAGE ================= -->
+  
+  <!-- F1: Interactive Slide Scraping -->
+  
+  <!-- T1-C1: Standard Interactive Slide -->
+  <div id="t1-c1" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <h2 class="question-title">What is the capital of France?</h2>
+    <div class="opts-wrapper">
+      <div role="radio" class="quiz-option">London</div>
+      <div role="radio" class="quiz-option correct">Paris</div>
+      <div role="radio" class="quiz-option">Berlin</div>
+      <div role="radio" class="quiz-option">Rome</div>
+    </div>
+    <div class="feedback-explanation">Explanation: Paris is the capital.</div>
+    <button class="next-button">Next</button>
+  </div>
+
+  <!-- T1-C2: Alt Header Slide -->
+  <div id="t1-c2" class="panel-inner">
+    <div>Question 3</div>
+    <div class="question-text">What is the speed of light?</div>
+    <button role="button" aria-checked="false">300,000 km/s</button>
+    <button role="button" aria-checked="true">299,792 km/s</button>
+    <div class="feedback">Correct! The speed of light is 299,792 km/s.</div>
+  </div>
+
+  <!-- T1-C3: Numeric Options Slide -->
+  <div id="t1-c3" class="container-fluid">
+    <div>Question 2 of 10</div>
+    <div class="title">Select the prime number:</div>
+    <div class="option">1. 4</div>
+    <div class="option">2. 6</div>
+    <div class="option">3. 9</div>
+    <div class="option">4. 11 <span style="display:none">correct</span></div>
+    <div class="explanation">Explanation: 11 has only two divisors.</div>
+  </div>
+
+  <!-- T1-C4: Minimalist Slide -->
+  <div id="t1-c4" class="card">
+    <div>Question 4</div>
+    <h3>What is H2O?</h3>
+    <button class="correct">Water</button>
+    <button>Oxygen</button>
+  </div>
+
+  <!-- T1-C5: Slide with UI Control Buttons -->
+  <div id="t1-c5" class="container">
+    <div>Question 1 of 5</div>
+    <h2 class="question-title">Select True:</h2>
+    <button class="opt-btn correct">True</button>
+    <button class="opt-btn">False</button>
+    <!-- UI Controls to be filtered -->
+    <button class="ui-ctrl">Submit</button>
+    <button class="ui-ctrl">Next</button>
+    <button class="ui-ctrl">Hint</button>
+    <button class="ui-ctrl">Previous</button>
+    <button class="ui-ctrl">Explain</button>
+    <button class="ui-ctrl">Save</button>
+    <button class="ui-ctrl">Pin</button>
+  </div>
+
+  <!-- F2: Dot-Format Parsing Fallback -->
+
+  <!-- T1-C6: Standard Dot-Format Text -->
+  <div id="t1-c6" contenteditable="true" class="note-content">
+    Question 1: Standard dot format question?
+    A. Option A
+    B. Option B
+    Answer: A
+    Explanation: This is correct.
+  </div>
+
+  <!-- T1-C7: Numeric Option Dot-Format Text -->
+  <div id="t1-c7" contenteditable="true" class="note-content">
+    1. Which is primary?
+    1. Option One
+    2. Option Two
+    Answer: 2
+    Explanation: Numeric option parsing test.
+  </div>
+
+  <!-- T1-C8: HTML Ordered List in Note -->
+  <div id="t1-c8" contenteditable="true" class="note-content">
+    <h3>Quiz on Water</h3>
+    <p>Question 1: What is the boiling point of water?</p>
+    <ol>
+      <li>90C</li>
+      <li>100C</li>
+      <li>120C</li>
+    </ol>
+    <p>Answer: B</p>
+    <p>Explanation: Water boils at 100 degrees Celsius.</p>
+  </div>
+
+  <!-- T1-C9: HTML Unordered List in Note -->
+  <div id="t1-c9" class="editor-content" contenteditable="true">
+    <h3>Quiz on Mars</h3>
+    <p>Question 2: Mars is known as the...</p>
+    <ul>
+      <li>Red Planet</li>
+      <li>Blue Planet</li>
+    </ul>
+    <p>Answer: A</p>
+    <p>Explanation: Mars has iron oxide on its surface.</p>
+  </div>
+
+  <!-- T1-C10: Colon & Hyphen Separators -->
+  <div id="t1-c10" contenteditable="true" class="note-content">
+    Sual 2: What is gravity?
+    A- Attractive force
+    B- Repulsive force
+    Cavab - A
+    İzah: Gravity pulls objects.
+  </div>
+
+
+  <!-- ================= TIER 2: BOUNDARY & CORNER CASES ================= -->
+  
+  <!-- F1: Interactive Slide Boundaries -->
+
+  <!-- T2-C1: Missing Question Text -->
+  <div id="t2-c1" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <!-- Missing question title tag entirely -->
+    <div class="opts-wrapper">
+      <div role="radio" class="quiz-option correct">Paris</div>
+    </div>
+  </div>
+
+  <!-- T2-C2: Slide with No Options -->
+  <div id="t2-c2" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <h2 class="question-title">What is JS?</h2>
+    <!-- No options at all -->
+    <div class="feedback-explanation">Explanation: Fallback test.</div>
+  </div>
+
+  <!-- T2-C3: No Correct Option Marked -->
+  <div id="t2-c3" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <h2 class="question-title">What is JS?</h2>
+    <div class="opts-wrapper">
+      <button class="opt-btn">A language</button>
+      <button class="opt-btn">A coffee</button>
+    </div>
+  </div>
+
+  <!-- T2-C4: Extreme Text Lengths -->
+  <div id="t2-c4" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <h2 class="question-title">ExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionTextExtremelyLongQuestionText</h2>
+    <div class="opts-wrapper">
+      <button class="opt-btn correct">ExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionTextExtremelyLongOptionText</button>
+      <button class="opt-btn">ShortOption</button>
+    </div>
+    <div class="feedback-explanation">Explanation: ExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationTextExtremelyLongExplanationText</div>
+  </div>
+
+  <!-- T2-C5: Nested Match Containers -->
+  <div id="t2-c5-outer" class="panel-container">
+    <div id="t2-c5-inner" class="quiz-card-container">
+      <div class="progress-header">Question 1 of 5</div>
+      <h2 class="question-title">Nested Container Question?</h2>
+      <button class="opt-btn correct">Nested Answer</button>
+    </div>
+  </div>
+
+  <!-- F2: Heuristic Parsing Boundaries -->
+
+  <!-- T2-C6: Empty/Whitespace Text -->
+  <div id="t2-c6" contenteditable="true" class="note-content">
+    
+    
+  </div>
+
+  <!-- T2-C7: Option Ending in Question Mark -->
+  <div id="t2-c7" contenteditable="true" class="note-content">
+    Question 1: Is this a test?
+    A. Maybe?
+    B. Absolutely
+    Answer: A
+    Explanation: An option ending in question mark should not be parsed as a question.
+  </div>
+
+  <!-- T2-C8: Option Index Beyond Limit / Mismatch -->
+  <div id="t2-c8" contenteditable="true" class="note-content">
+    Question 1: Choose option 10
+    1. One
+    2. Two
+    3. Three
+    4. Four
+    5. Five
+    6. Six
+    7. Seven
+    8. Eight
+    9. Nine
+    10. Ten
+    Answer: 10
+    Explanation: Standard mapping for numeric index beyond limit.
+  </div>
+
+  <!-- T2-C9: Missing Options Block -->
+  <div id="t2-c9" contenteditable="true" class="note-content">
+    Question 1: What is life?
+    Answer: A
+    Explanation: Missing options block fallback.
+  </div>
+
+  <!-- T2-C10: Multi-line Explanation and Stray Footer Lines -->
+  <div id="t2-c10" contenteditable="true" class="note-content">
+    Question 1: Test question
+    A. Opt 1
+    B. Opt 2
+    Answer: A
+    Explanation: Line 1 of explanation
+    Line 2 of explanation
+    Line 3 of explanation
+    -- Stray Footer Info --
+  </div>
+
+
+  <!-- ================= TIER 3: CROSS-FEATURE COMBINATIONS ================= -->
+  
+  <!-- T3-C1: Note Editor Priority over Slide -->
+  <div id="t3-c1">
+    <div contenteditable="true" class="note-editor">
+      Question 1: Note Question?
+      A) Note Opt A
+      B) Note Opt B
+      Answer: A
+      Explanation: Note has priority.
+    </div>
+    <div class="quiz-card-container">
+      <div class="progress-header">Question 1 of 5</div>
+      <h2 class="question-title">Slide Question?</h2>
+      <button class="correct">Slide Opt A</button>
+    </div>
+  </div>
+
+  <!-- T3-C2: Slide Elements with Pre-prefixed Option Text -->
+  <div id="t3-c2" class="quiz-card-container">
+    <div class="progress-header">Question 1 of 5</div>
+    <h2 class="question-title">What is the capital of Italy?</h2>
+    <div class="opts-wrapper">
+      <button class="opt-btn">A) Milan</button>
+      <button class="opt-btn correct">B) Rome</button>
+      <button class="opt-btn">C) Naples</button>
+    </div>
+    <div class="feedback-explanation">Explanation: Rome is correct.</div>
+  </div>
+
+  <!-- T3-C3: Option bullets (*, -) and brackets/parentheses format check -->
+  <div id="t3-c3" contenteditable="true" class="note-content">
+    Question 1: Bullet and bracket check
+    * [A] Bullet one
+    * [B] Bullet two
+    Answer: B
+    Explanation: Verification of brackets and bullets.
+  </div>
+
+  <!-- T3-C4: Markdown options and parentheses check -->
+  <div id="t3-c4" contenteditable="true" class="note-content">
+    Question 1: Markdown check
+    **A.** (A) Parentheses option
+    **B.** (B) Parentheses option two
+    Answer: A
+    Explanation: Parentheses check.
+  </div>
+
+
+  <!-- ================= TIER 4: REAL-WORLD APPLICATION SCENARIOS ================= -->
+  
+  <!-- T4-C1: Multi-Question Exported Notes -->
+  <div id="t4-c1" contenteditable="true" class="note-content">
+    # Full Chemistry Study Guide Quiz
+
+    Question 1: What is the atomic number of Hydrogen?
+    A) 1
+    B) 2
+    C) 3
+    Answer: A
+    Explanation: Hydrogen is the first element.
+
+    Question 2: Which of these is a noble gas?
+    A) Oxygen
+    B) Nitrogen
+    C) Helium
+    Answer: C
+    Explanation: Helium is in Group 18.
+
+    Question 3: What is the pH of pure water?
+    A) 5
+    B) 7
+    C) 9
+    Answer: B
+    Explanation: Water is neutral.
+
+    Question 4: What is the chemical formula for salt?
+    A) NaCl
+    B) KCl
+    C) H2O
+    Answer: A
+    Explanation: Sodium Chloride.
+
+    Question 5: Which element has the symbol Fe?
+    A) Fluorine
+    B) Iron
+    C) Lead
+    Answer: B
+    Explanation: Fe comes from ferrum.
+  </div>
+
+  <!-- T4-C2: Simulated Chat Message Card -->
+  <div id="t4-c2" role="log" class="chat-message">
+    Here is the response from the Google NotebookLM assistant based on your uploaded sources. Below is the interactive quiz you requested to test your understanding of human biology and atmospheric gases:
+    
+    **Question 1: Which gas do we breathe?**
+    A) Nitrogen
+    B) Oxygen
+    Answer: B
+    Explanation: Oxygen is vital for breathing.
+  </div>
+
+  <!-- T4-C3: Localized Formats (Turkish/Azerbaijani) -->
+  <div id="t4-c3" contenteditable="true" class="note-content">
+    Sual 1: Azərbaycanın paytaxtı haradır?
+    A. Gəncə
+    B. Bakı
+    C. Sumqayıt
+    Cavab: B
+    İzah: Bakı Xəzər dənizinin sahilində yerləşir.
+
+    Sual 2: Türkiyənin paytaxtı haradır?
+    A. İstanbul
+    B. Ankara
+    C. İzmir
+    Düzgün Cavab: B
+    İzah: Ankara Türkiyənin paytaxtıdır.
+  </div>
+
+  <!-- T4-C4: Stateful Multi-Slide Scraper Target -->
+  <div id="t4-c4" class="multi-slide-container">
+    <div class="active-slide-ui">
+      <div class="progress-label">1 / 3</div>
+      <h2 class="question-lbl">Question One</h2>
+      <div class="opts-container">
+        <button class="opt-btn correct">One</button>
+        <button class="opt-btn">Two</button>
+      </div>
+      <div class="feedback-lbl">Explanation: One is correct.</div>
+      <button class="next-slide-btn">Next</button>
+    </div>
+    <div class="hidden-slides" style="display:none;">
+      <div class="slide-data" data-idx="0">
+        <span class="label">1 / 3</span>
+        <span class="q">Question One</span>
+        <span class="o correct">One</span>
+        <span class="o">Two</span>
+        <span class="e">Explanation: One is correct.</span>
+      </div>
+      <div class="slide-data" data-idx="1">
+        <span class="label">2 / 3</span>
+        <span class="q">Question Two</span>
+        <span class="o">Three</span>
+        <span class="o correct">Four</span>
+        <span class="e">Explanation: Four is correct.</span>
+      </div>
+      <div class="slide-data" data-idx="2">
+        <span class="label">3 / 3</span>
+        <span class="q">Question Three</span>
+        <span class="o correct">Five</span>
+        <span class="o">Six</span>
+        <span class="e">Explanation: Five is correct.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- T4-C5: Studio Sidebar Simulation -->
+  <div id="t4-c5">
+    <artifact-library-note>
+      <span class="artifact-title">My Study Guide</span>
+      <mat-icon class="artifact-icon">sticky_note_2</mat-icon>
+      <span class="artifact-details">2 sources • 1h ago</span>
+    </artifact-library-note>
+    <artifact-library-item>
+      <span class="artifact-title">Quiz on Chemistry</span>
+      <mat-icon class="artifact-icon">quiz</mat-icon>
+      <span class="artifact-details">1 source • 30m ago</span>
+      <button class="artifact-stretched-button">Open</button>
+    </artifact-library-item>
+    <artifact-library-note>
+      <span class="artifact-title">Add Study Resource</span>
+      <mat-icon class="artifact-icon">sticky_note_2</mat-icon>
+      <span class="artifact-details">3 sources • 2d ago</span>
+    </artifact-library-note>
+    <artifact-library-item>
+      <span class="artifact-title">Biology Quiz</span>
+      <mat-icon class="artifact-icon">quiz</mat-icon>
+      <span class="artifact-details">4 sources • today</span>
+      <button class="artifact-stretched-button">Open</button>
+    </artifact-library-item>
+    <artifact-library-item>
+      <span class="artifact-title">History Chat Quiz</span>
+      <mat-icon class="artifact-icon">quiz</mat-icon>
+      <span class="artifact-details">2 sources • yesterday</span>
+      <button class="artifact-stretched-button">Open</button>
+    </artifact-library-item>
+  </div>
+
+  <!-- T4-C6: Option letters up to Z mapping check -->
+  <div id="t4-c6" contenteditable="true" class="note-content">
+    Question 1: Letter Z mapping check
+    A. Option A
+    B. Option B
+    C. Option C
+    D. Option D
+    E. Option E
+    F. Option F
+    G. Option G
+    H. Option H
+    I. Option I
+    J. Option J
+    K. Option K
+    L. Option L
+    M. Option M
+    N. Option N
+    O. Option O
+    P. Option P
+    Q. Option Q
+    R. Option R
+    S. Option S
+    T. Option T
+    U. Option U
+    V. Option V
+    W. Option W
+    X. Option X
+    Y. Option Y
+    Z. Option Z
+    Answer: Z
+    Explanation: Check that option Z resolves to index 25.
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuizBridge</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="popup-container">
+    
+    <!-- Top Header -->
+    <header class="popup-header">
+      <div class="header-brand">
+        <img class="brand-icon-img" src="icons/icon48.png" alt="QuizBridge" width="24" height="24">
+        <h1 class="brand-name">QuizBridge</h1>
+      </div>
+      <div class="header-status">
+        <span class="status-badge" id="statusBadge">Checking page...</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="popup-nav">
+      <button class="nav-tab active" data-tab="tab-export">
+        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+        Export
+      </button>
+      <button class="nav-tab" data-tab="tab-manual">
+        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 22h6M12 2v4"></path></svg>
+        Manual Paste
+      </button>
+      <button class="nav-tab" data-tab="tab-settings">
+        <svg class="tab-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        Settings
+      </button>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="popup-main">
+
+      <!-- TAB 1: EXPORT PANEL -->
+      <section class="tab-panel active" id="tab-export">
+        <!-- Detection Alert -->
+        <div class="detection-alert" id="detectionAlert">
+          <p id="detectionText">Scanning Gemini Notebook Studio tab for active quizzes...</p>
+          <button class="btn btn-sm btn-secondary" id="rescanBtn">Rescan Tab</button>
+        </div>
+
+        <!-- Quiz Details Card (Hidden by default, shown when quiz is loaded) -->
+        <div class="quiz-details-card" id="quizDetailsCard" style="display: none;">
+          <h2 class="quiz-detected-title" id="quizDetectedTitle">Quiz: PLC Fundamentals</h2>
+          <p class="quiz-meta" id="quizMeta">3 Questions Detected</p>
+        </div>
+
+        <!-- Studio Quizzes Section (Shown when multiple quizzes are detected in sidebar) -->
+        <div class="studio-quizzes-section" id="studioQuizzesSection" style="display: none; margin-bottom: 1.5rem; animation: slideUp 0.3s ease;">
+          <div class="studio-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+            <h3 class="section-title" style="margin-bottom: 0;">Studio Quizzes</h3>
+            <label class="select-all-label" style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 500; cursor: pointer; color: var(--text-muted);">
+              <input type="checkbox" id="selectAllQuizzes" checked style="cursor: pointer;">
+              <span>Select All</span>
+            </label>
+          </div>
+          
+          <div class="studio-quizzes-list" id="studioQuizzesList" style="display: flex; flex-direction: column; gap: 0.5rem; max-height: 150px; overflow-y: auto; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 12px; background: rgba(0, 0, 0, 0.02); margin-bottom: 0.75rem;">
+            <!-- Dynamically populated checklist -->
+          </div>
+          
+          <div class="studio-config-row">
+            <label class="checkbox-option">
+              <input type="checkbox" id="combineQuizzes" checked>
+              <span>Combine selected quizzes into a single export</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Export Actions Grid -->
+        <div class="export-section" id="exportActions" style="opacity: 0.5; pointer-events: none;">
+          <h3 class="section-title">Teacher Formats</h3>
+          <div class="export-grid">
+            
+            <!-- Export Card: Google Forms -->
+            <div class="export-card">
+              <div class="card-info">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <div class="card-meta">
+                  <h4>Google Forms Quiz</h4>
+                  <p>Create auto-grading form in Drive</p>
+                </div>
+              </div>
+              
+              <!-- Form options accordion -->
+              <div class="card-options">
+                <label class="checkbox-option">
+                  <input type="checkbox" id="gformName" checked>
+                  <span>Include Name Field</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" id="gformEmail" checked>
+                  <span>Include Email Field</span>
+                </label>
+                <label class="checkbox-option">
+                  <input type="checkbox" id="gformClass" checked>
+                  <span>Include Class/Section Field</span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary btn-block btn-icon" id="exportGFormBtn">
+                <svg class="btn-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+                Create Google Form
+              </button>
+            </div>
+
+            <!-- Export Card: Interactive HTML -->
+            <div class="export-card">
+              <div class="card-info">
+                <svg class="card-icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                <div class="card-meta">
+                  <h4>Interactive HTML Quiz</h4>
+                  <p>Beautiful web app for offline share</p>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-block btn-icon" id="exportHTMLBtn">
+                <svg class="btn-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+                Download HTML File
+              </button>
+            </div>
+
+            <!-- Export Card: PDF Document -->
+            <div class="export-card">
+              <div class="card-info">
+                <svg class="card-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <div class="card-meta">
+                  <h4>PDF Document</h4>
+                  <p>True PDF file with optional Answer Key</p>
+                </div>
+              </div>
+              <div class="card-options">
+                <label class="checkbox-option">
+                  <input type="checkbox" id="pdfAnswerKey" checked>
+                  <span>Append Answer Key at end</span>
+                </label>
+              </div>
+              <button class="btn btn-primary btn-block btn-icon" id="exportPDFBtn">
+                <svg class="btn-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>
+                Download PDF
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Advanced / Technical Toggle Header -->
+          <div class="advanced-divider" id="advancedToggle">
+            <span>Advanced Formats (Developer / Tech)</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+
+          <!-- Advanced Actions Container -->
+          <div class="advanced-grid" id="advancedGrid" style="display: none;">
+            <button class="btn btn-outline" id="exportMarkdownBtn">Markdown (.md)</button>
+            <button class="btn btn-outline" id="exportTxtBtn">Plain Text (.txt)</button>
+            <button class="btn btn-outline" id="exportJSONBtn">JSON Schema</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MANUAL PASTE PANEL -->
+      <section class="tab-panel" id="tab-manual">
+        <div class="manual-instruction">
+          <p>Copy the quiz text from Gemini Notebook, paste it below, and we will format and export it for you.</p>
+        </div>
+        <div class="textarea-container">
+          <textarea id="manualPasteText" placeholder="Paste raw quiz text here...
+Example:
+Question 1: What is A?
+A) Option A
+B) Option B
+Answer: A
+Explanation: Because..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" id="processManualBtn">Parse & Load Quiz</button>
+      </section>
+
+      <!-- TAB 3: SETTINGS PANEL -->
+      <section class="tab-panel" id="tab-settings">
+        <div class="settings-group">
+          <h3>Google Integration</h3>
+          <p class="setting-desc" style="margin-top: -0.25rem; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--text-muted);">Sign in to save your quizzes directly to Google Forms.</p>
+          <div class="setting-row" id="googleConnectionRow">
+            <label>Connection Status</label>
+            <div class="drive-status-container" style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem;">
+              <span class="badge badge-error" id="driveStatusText">Disconnected</span>
+              <button class="btn btn-sm btn-primary" id="connectGoogleBtn">Sign In</button>
+              <button class="btn btn-sm btn-outline" id="disconnectGoogleBtn" style="display: none;">Sign Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-footer" style="margin-top: auto; padding-top: 2rem;">
+          <p id="versionLabel">QuizBridge v1.0.0 • Privacy-First</p>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="lib/jspdf.umd.min.js"></script>
+  <script src="lib/jspdf-font.js"></script>
+  <script src="utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

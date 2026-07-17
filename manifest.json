@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "QuizBridge",
+  "version": "1.0.0",
+  "description": "Export Gemini Notebook (formerly NotebookLM) quizzes to Google Forms, interactive HTML, PDF, Markdown, text, and JSON.",
+  "permissions": [
+    "scripting",
+    "identity",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://notebooklm.google.com/*",
+    "https://*.usercontent.goog/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://notebooklm.google.com/*",
+        "https://*.usercontent.goog/*"
+      ],
+      "js": [
+        "utils.js",
+        "content.js"
+      ],
+      "all_frames": true
+    }
+  ],
+  "oauth2": {
+    "client_id": "607925920948-pbergrfbc0tuvurcmf6f53ur1t3dph7h.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/forms.body"
+    ]
+  }
+}

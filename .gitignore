@@ -1,0 +1,43 @@
+# ---- Secrets / credentials (NEVER commit or ship these) ----
+# Google OAuth client secret JSON downloaded from Google Cloud Console.
+# The client_id is already declared in manifest.json; this file is unused by
+# the extension and must not be bundled into the published .zip.
+client_secret_*.json
+*.pem
+*.key
+
+# ---- Agent / orchestration metadata (not part of the extension) ----
+.agents/
+
+# ---- Local scratch and sample export output ----
+# NOTE: tests/ is intentionally NOT ignored — the suites ship with the repo so
+# contributors can run them (see README "Testing & Verification").
+scratch/
+manual paste files/
+files/
+
+# ---- Large captured NotebookLM DOM dumps (dev-only; the trimmed reference
+#      capture lives in tests/fixtures/ and IS tracked) ----
+quiz_open.html
+quiz_answered.html
+studio_panel.html
+quiz_iframe.html.txt
+
+# ---- Build output ----
+dist/
+
+# ---- Full-resolution demo master (42 MB) — kept locally as the source for
+#      docs/demo.gif (5.1 MB compressed). Too large for GitHub/README. ----
+docs/demo.gif
+
+# ---- Node / tooling ----
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# ---- OS / editor cruft ----
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

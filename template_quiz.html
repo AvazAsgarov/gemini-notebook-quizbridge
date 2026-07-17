@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Quiz</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --font-primary: 'Outfit', sans-serif;
+      
+      /* Light Theme Variables */
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-glow: rgba(79, 70, 229, 0.15);
+      
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.15);
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+      --option-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+      --option-hover-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.08), 0 4px 6px -4px rgba(79, 70, 229, 0.08);
+      
+      --transition-speed: 0.25s;
+    }
+
+    [data-theme="dark"] {
+      /* Premium Midnight Navy Theme Variables */
+      --bg-app: #0b0f19;
+      --bg-card: #131b2e;
+      --text-main: #f8fafc;
+      --text-muted: #8fa0c2;
+      --border-color: #222f4d;
+      
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.25);
+      
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.25);
+      --success-bg: rgba(16, 185, 129, 0.08);
+      --success-border: rgba(16, 185, 129, 0.35);
+      
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.25);
+      --danger-bg: rgba(239, 68, 68, 0.08);
+      --danger-border: rgba(239, 68, 68, 0.35);
+
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+      --option-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+      --option-hover-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.2), 0 4px 6px -4px rgba(99, 102, 241, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-primary);
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      transition: background-color var(--transition-speed) ease;
+    }
+
+    /* Theme Switcher */
+    .theme-toggle {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: var(--option-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-speed) ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      border-color: var(--primary);
+    }
+
+    .theme-toggle svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    .theme-toggle .sun-icon { display: none; }
+    [data-theme="dark"] .theme-toggle .moon-icon { display: none; }
+    [data-theme="dark"] .theme-toggle .sun-icon { display: block; }
+
+    /* Main Container */
+    .quiz-container {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--card-shadow);
+      transition: all var(--transition-speed) ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header styling */
+    .quiz-header {
+      margin-bottom: 2rem;
+    }
+
+    .quiz-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* Progress Tracker */
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border-color);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, #a855f7 100%);
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Question Box */
+    .question-box {
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    .question-text {
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Option Cards */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .option-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--option-shadow);
+      position: relative;
+    }
+
+    .option-card:hover:not(.disabled) {
+      border-color: var(--primary);
+      box-shadow: var(--option-hover-shadow);
+      transform: translateY(-2px);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background-color: var(--primary-glow);
+    }
+
+    /* Option Prefix (A, B, C, D) */
+    .option-prefix {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      transition: all var(--transition-speed) ease;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .option-prefix {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Success State */
+    .option-card.correct {
+      border-color: var(--success);
+      background-color: var(--success-bg);
+      box-shadow: 0 0 15px var(--success-glow);
+    }
+
+    .option-card.correct .option-prefix {
+      background-color: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    /* Danger State */
+    .option-card.incorrect {
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+      box-shadow: 0 0 15px var(--danger-glow);
+    }
+
+    .option-card.incorrect .option-prefix {
+      background-color: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .option-card.disabled {
+      cursor: not-allowed;
+    }
+
+    /* Explanation Section */
+    .explanation-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem 1.5rem;
+      border-radius: 16px;
+      display: none;
+      animation: slideDown 0.3s ease;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .explanation-box.correct {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--text-main);
+    }
+
+    .explanation-box.incorrect {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--text-main);
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Question Navigation Grid */
+    .q-grid-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      border-radius: 16px;
+      background-color: var(--bg-app);
+      border: 1px solid var(--border-color);
+    }
+    
+    .q-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    
+    .q-badge:hover {
+      transform: scale(1.08);
+      border-color: var(--primary);
+    }
+    
+    .q-badge.active {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+      box-shadow: 0 0 8px var(--primary-glow);
+    }
+    
+    .q-badge.unanswered {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-muted);
+    }
+    
+    .q-badge.answered-not-submitted {
+      background-color: #eab308;
+      border-color: #ca8a04;
+      color: #ffffff;
+    }
+    
+    .q-badge.correct {
+      background-color: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+    
+    .q-badge.incorrect {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Button Actions */
+    .actions-bar {
+      margin-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 2px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--primary-glow);
+    }
+
+    .btn {
+      font-family: var(--font-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.85rem 1.75rem;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background-color: var(--border-color);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #finishBtn {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+      border: none;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      transition: all 0.25s ease;
+      display: none; /* Hidden by default, visible only on the last question */
+    }
+
+    #finishBtn:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%) !important;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    }
+
+    #finishBtn:disabled {
+      background-color: #f1f5f9 !important;
+      background-image: none !important;
+      color: #94a3b8 !important;
+      box-shadow: none !important;
+      cursor: not-allowed;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    [data-theme="dark"] #finishBtn:disabled {
+      background-color: #1e293b !important;
+      background-image: none !important;
+      color: #475569 !important;
+      border-color: #334155 !important;
+    }
+
+    /* Final Screen Summary */
+    .summary-box {
+      text-align: center;
+      animation: scaleUp 0.4s ease;
+    }
+
+    .score-circle {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin: 1.5rem auto 2rem;
+    }
+
+    .score-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .score-bg-circle {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 10;
+    }
+
+    .score-fill-circle {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .score-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .summary-heading {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .summary-sub {
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 1.05rem;
+    }
+
+    .review-section {
+      text-align: left;
+      margin-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-bottom: 2rem;
+    }
+
+    .review-item {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+
+    .review-question {
+      font-weight: 500;
+      padding-right: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 80%;
+    }
+
+    .review-status {
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .review-status.correct { color: var(--success); }
+    .review-status.incorrect { color: var(--danger); }
+
+    /* Icons */
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scaleUp {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Student info fields */
+    .student-info-form {
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input {
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-family: var(--font-primary);
+      font-size: 1rem;
+      transition: all var(--transition-speed) ease;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Switcher -->
+  <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle dark mode">
+    <svg class="moon-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+    <svg class="sun-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+  </button>
+
+  <div class="quiz-container">
+    
+
+
+    <!-- State 2: Active Quiz Screen -->
+    <div id="quizScreen">
+      <!-- Question Navigation Grid -->
+      <div class="q-grid-container" id="qGridContainer">
+        <!-- Badge circles will be injected dynamically -->
+      </div>
+
+      <div class="quiz-header">
+        <div class="progress-text">
+          <span id="questionTracker">Question 1 of 5</span>
+          <span id="liveScore" style="display: none;">Score: 0/0</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <h2 class="question-text" id="questionText">Question content goes here...</h2>
+        <div class="options-grid" id="optionsContainer">
+          <!-- Options will be injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Feedback Area -->
+      <div class="explanation-box" id="explanationBox">
+        <div class="explanation-title" id="explanationTitle">
+          <!-- Title injected dynamically -->
+        </div>
+        <div id="explanationText">Explanation goes here...</div>
+      </div>
+
+      <div class="actions-bar" style="display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; width: 100%;">
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-outline" id="prevBtn" style="visibility: hidden;">Back</button>
+          <button class="btn btn-outline" id="nextBtn">Next</button>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button class="btn btn-primary" id="actionBtn" disabled>Submit Answer</button>
+          <button class="btn btn-primary" id="finishBtn" disabled>Finish Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- State 3: Summary / Complete Screen -->
+    <div id="summaryScreen" style="display: none;">
+      <div class="summary-box">
+        <h2 class="summary-heading">Quiz Completed!</h2>
+        <p class="summary-sub" id="summaryFeedbackText">Great effort! Here is your performance overview.</p>
+        
+        <div class="score-circle">
+          <svg class="score-svg">
+            <circle class="score-bg-circle" cx="70" cy="70" r="60"></circle>
+            <circle class="score-fill-circle" id="scoreCircleFill" cx="70" cy="70" r="60"></circle>
+          </svg>
+          <div class="score-text" id="scoreValue">80%</div>
+        </div>
+
+        <div id="studentDetailsSummary" style="display: none; text-align: left; margin: 1.5rem 0; padding: 1rem; border-radius: 12px; background: var(--bg-app); border: 1px solid var(--border-color); font-size: 0.95rem; line-height: 1.6;">
+          <!-- Injected dynamically if student info was provided -->
+        </div>
+
+        <div class="review-section" id="reviewContainer">
+          <!-- Question statuses will be listed here -->
+        </div>
+
+        <button class="btn btn-primary" id="restartQuizBtn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          Restart Quiz
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Quiz JSON Data placeholder - Injected dynamically by the exporter tool
+    const quizData = /* {{QUIZ_DATA}} */ {
+      title: "Interactive Quiz",
+      studentInfoConfig: {
+        requireName: true,
+        requireEmail: true,
+        requireClass: true
+      },
+      questions: [
+        {
+          question: "Bu, interaktiv quiz şablonudur. Hələ ki, heç bir sual eksport edilməyib. Nümunə olaraq bu sualı cavablandıra bilərsiniz: Hansı şirkət süni intellekt sahəsində tanınmışdır?",
+          options: [
+            "Microsoft",
+            "Apple",
+            "Google",
+            "OpenAI"
+          ],
+          answerIndex: 2,
+          explanation: "Bu şablon interaktiv test formatında öyrənmə üçün hazırlanmışdır."
+        },
+        {
+          question: "Növbəti nümunə sual: Aktiv öyrənmə kartları nə üçün istifadə olunur?",
+          options: [
+            "Faylları sıxışdırmaq üçün",
+            "Aktiv öyrənmə və flashcard (kartlar) ilə təkrar etmək üçün",
+            "Veb səhifələrin HTML kodunu yazmaq üçün",
+            "Video montaj etmək üçün"
+          ],
+          answerIndex: 1,
+          explanation: "Aktiv öyrənmə kartları, aralıqlı təkrar (spaced repetition) metodunu tətbiq edərək yaddaşı gücləndirmək üçün istifadə olunur."
+        }
+      ]
+    };
+
+    // Application State Variables
+    let currentQuestionIndex = 0;
+    let selectedOptionIndex = null;
+    let isAnswerSubmitted = false;
+    let score = 0;
+    let userAnswers = []; // Stores object: { questionIndex, selectedOptionIndex, isCorrect }
+    let questionStates = []; // Stores object: { selectedIndex: null, isSubmitted: false, isCorrect: false }
+    let studentInfo = { name: '', email: '', class: '' };
+
+    // DOM Elements
+    const quizScreen = document.getElementById('quizScreen');
+    const summaryScreen = document.getElementById('summaryScreen');
+
+    const qGridContainer = document.getElementById('qGridContainer');
+    const questionTracker = document.getElementById('questionTracker');
+    const liveScore = document.getElementById('liveScore');
+    const progressBar = document.getElementById('progressBar');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const explanationBox = document.getElementById('explanationBox');
+    const explanationTitle = document.getElementById('explanationTitle');
+    const explanationText = document.getElementById('explanationText');
+    
+    // Actions bar buttons
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const actionBtn = document.getElementById('actionBtn');
+    const finishBtn = document.getElementById('finishBtn');
+
+    const summaryFeedbackText = document.getElementById('summaryFeedbackText');
+    const scoreCircleFill = document.getElementById('scoreCircleFill');
+    const scoreValue = document.getElementById('scoreValue');
+    const studentDetailsSummary = document.getElementById('studentDetailsSummary');
+    const reviewContainer = document.getElementById('reviewContainer');
+    const restartQuizBtn = document.getElementById('restartQuizBtn');
+    
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+    // Theme Toggle Functionality
+    const savedTheme = localStorage.getItem('quiz-theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('quiz-theme', newTheme);
+    });
+
+    // Initialize Page
+    document.addEventListener('DOMContentLoaded', () => {
+      if (quizData.title) {
+        document.title = quizData.title;
+      }
+      startQuiz();
+    });
+
+    // Start Quiz Logic
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      userAnswers = [];
+      
+      // Initialize states for all questions
+      questionStates = quizData.questions.map(() => ({
+        selectedIndex: null,
+        isSubmitted: false,
+        isCorrect: false
+      }));
+
+      // If student info exists, display live score tracker
+      const hasStudentInfo = studentInfo.name || studentInfo.email;
+      if (hasStudentInfo) {
+        liveScore.style.display = 'inline';
+      }
+      
+      loadQuestion();
+    }
+
+    // Go to specific question index
+    function goToQuestion(index) {
+      if (index >= 0 && index < quizData.questions.length) {
+        currentQuestionIndex = index;
+        loadQuestion();
+      }
+    }
+
+    // Update Status Dashboard / Exam Grid
+    function updateDashboard() {
+      const total = quizData.questions.length;
+      let answered = 0;
+      let submitted = 0;
+      
+      qGridContainer.innerHTML = '';
+      
+      questionStates.forEach((state, index) => {
+        const badge = document.createElement('button');
+        badge.className = 'q-badge';
+        badge.textContent = index + 1;
+        badge.title = `Jump to question ${index + 1}`;
+        
+        // Decide status style classes
+        if (index === currentQuestionIndex) {
+          badge.classList.add('active');
+        }
+        
+        if (state.isSubmitted) {
+          submitted++;
+          badge.classList.add(state.isCorrect ? 'correct' : 'incorrect');
+        } else if (state.selectedIndex !== null) {
+          answered++;
+          badge.classList.add('answered-not-submitted');
+        } else {
+          badge.classList.add('unanswered');
+        }
+        
+        badge.addEventListener('click', () => goToQuestion(index));
+        qGridContainer.appendChild(badge);
+      });
+      
+      // Update Finish Quiz button status
+      finishBtn.textContent = `Finish Quiz (${submitted}/${total})`;
+      finishBtn.disabled = (submitted < total);
+    }
+
+    // Load Single Question
+    function loadQuestion() {
+      const qState = questionStates[currentQuestionIndex];
+      selectedOptionIndex = qState.selectedIndex;
+      isAnswerSubmitted = qState.isSubmitted;
+      
+      // Reset Elements
+      explanationBox.style.display = 'none';
+      explanationBox.className = 'explanation-box';
+      
+      // Submit Action state
+      if (isAnswerSubmitted) {
+        actionBtn.disabled = true;
+        actionBtn.textContent = 'Submitted';
+      } else {
+        actionBtn.disabled = (selectedOptionIndex === null);
+        actionBtn.textContent = 'Submit Answer';
+      }
+      
+      // Update Navigation Buttons state
+      prevBtn.style.visibility = (currentQuestionIndex > 0) ? 'visible' : 'hidden';
+      nextBtn.style.visibility = (currentQuestionIndex < quizData.questions.length - 1) ? 'visible' : 'hidden';
+      
+      const qData = quizData.questions[currentQuestionIndex];
+      questionText.textContent = qData.question;
+      
+      // Update Progress
+      const totalQuestions = quizData.questions.length;
+      questionTracker.textContent = `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
+      liveScore.textContent = `Score: ${score}/${questionStates.filter(s => s.isSubmitted).length}`;
+      
+      // Update Finish Button Visibility (only on the last question)
+      if (currentQuestionIndex === totalQuestions - 1) {
+        finishBtn.style.display = 'inline-flex';
+      } else {
+        finishBtn.style.display = 'none';
+      }
+      
+      const percentage = (currentQuestionIndex / totalQuestions) * 100;
+      progressBar.style.width = `${percentage}%`;
+
+      // Clear and Render Options
+      optionsContainer.innerHTML = '';
+      let prefixMapping = ['A', 'B', 'C', 'D', 'E', 'F'];
+      if (qData.optionStyle === 'numeric') {
+        prefixMapping = ['1', '2', '3', '4', '5', '6'];
+      } else if (qData.optionStyle === 'lowercase') {
+        prefixMapping = ['a', 'b', 'c', 'd', 'e', 'f'];
+      }
+      
+      qData.options.forEach((optText, index) => {
+        const optionCard = document.createElement('div');
+        optionCard.className = 'option-card';
+        optionCard.dataset.index = index;
+        
+        const prefix = document.createElement('span');
+        prefix.className = 'option-prefix';
+        prefix.textContent = prefixMapping[index] || (index + 1);
+        
+        const textSpan = document.createElement('span');
+        textSpan.textContent = optText;
+        
+        optionCard.appendChild(prefix);
+        optionCard.appendChild(textSpan);
+        
+        if (isAnswerSubmitted) {
+          optionCard.classList.add('disabled');
+          if (index === qData.answerIndex) {
+            optionCard.classList.add('correct');
+          } else if (index === selectedOptionIndex) {
+            optionCard.classList.add('incorrect');
+          }
+        } else {
+          if (index === selectedOptionIndex) {
+            optionCard.classList.add('selected');
+          }
+          optionCard.addEventListener('click', () => selectOption(index));
+        }
+        
+        optionsContainer.appendChild(optionCard);
+      });
+
+      // Show Feedback Box if already submitted
+      if (isAnswerSubmitted) {
+        explanationBox.style.display = 'block';
+        const isCorrect = (selectedOptionIndex === qData.answerIndex);
+        if (isCorrect) {
+          explanationBox.classList.add('correct');
+          explanationTitle.innerHTML = `
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Correct!
+          `;
+        } else {
+          explanationBox.classList.add('incorrect');
+          explanationTitle.innerHTML = `
+            <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            Incorrect
+          `;
+        }
+        explanationText.textContent = qData.explanation || "No explanation provided.";
+      }
+
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise();
+      }
+      
+      updateDashboard();
+    }
+
+    // Handle Option Selection
+    function selectOption(index) {
+      if (isAnswerSubmitted) return;
+      
+      selectedOptionIndex = index;
+      questionStates[currentQuestionIndex].selectedIndex = index;
+      actionBtn.disabled = false;
+      
+      const cards = optionsContainer.querySelectorAll('.option-card');
+      cards.forEach((card, idx) => {
+        if (idx === index) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+
+      updateDashboard();
+    }
+
+    // Bind Buttons
+    actionBtn.addEventListener('click', submitAnswer);
+    prevBtn.addEventListener('click', prevQuestion);
+    nextBtn.addEventListener('click', nextQuestion);
+    finishBtn.addEventListener('click', () => {
+      // Final guard to ensure they've submitted all answers
+      const submittedCount = questionStates.filter(s => s.isSubmitted).length;
+      if (submittedCount === quizData.questions.length) {
+        finishQuiz();
+      }
+    });
+
+    // Validate Answer
+    function submitAnswer() {
+      if (selectedOptionIndex === null || isAnswerSubmitted) return;
+      
+      isAnswerSubmitted = true;
+      const qState = questionStates[currentQuestionIndex];
+      qState.isSubmitted = true;
+      
+      const qData = quizData.questions[currentQuestionIndex];
+      const isCorrect = (selectedOptionIndex === qData.answerIndex);
+      qState.isCorrect = isCorrect;
+      
+      if (isCorrect) {
+        score++;
+      }
+      
+      // Update Option CSS classes to display colors
+      const cards = optionsContainer.querySelectorAll('.option-card');
+      cards.forEach((card, idx) => {
+        card.classList.add('disabled');
+        card.classList.remove('selected');
+        
+        if (idx === qData.answerIndex) {
+          card.classList.add('correct');
+        } else if (idx === selectedOptionIndex && !isCorrect) {
+          card.classList.add('incorrect');
+        }
+      });
+
+      // Show Feedback Box
+      explanationBox.style.display = 'block';
+      if (isCorrect) {
+        explanationBox.classList.add('correct');
+        explanationTitle.innerHTML = `
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Correct!
+        `;
+      } else {
+        explanationBox.classList.add('incorrect');
+        explanationTitle.innerHTML = `
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          Incorrect
+        `;
+      }
+      
+      explanationText.textContent = qData.explanation || "No explanation provided.";
+      
+      actionBtn.disabled = true;
+      actionBtn.textContent = 'Submitted';
+      
+      // Live Score Update after answering
+      liveScore.textContent = `Score: ${score}/${questionStates.filter(s => s.isSubmitted).length}`;
+
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise();
+      }
+
+      updateDashboard();
+    }
+
+    // Go to Next Question
+    function nextQuestion() {
+      const totalQuestions = quizData.questions.length;
+      if (currentQuestionIndex < totalQuestions - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+      }
+    }
+
+    // Go to Previous Question
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+      }
+    }
+
+    // Final Screen Score Page
+    function finishQuiz() {
+      quizScreen.style.display = 'none';
+      summaryScreen.style.display = 'block';
+      progressBar.style.width = `100%`;
+      
+      const totalQuestions = quizData.questions.length;
+      
+      // Calculate score and build userAnswers dynamically
+      score = 0;
+      userAnswers = [];
+      questionStates.forEach((state, index) => {
+        if (state.isCorrect) score++;
+        userAnswers.push({
+          questionIndex: index,
+          selectedOptionIndex: state.selectedIndex,
+          isCorrect: state.isCorrect
+        });
+      });
+
+      const scorePercentage = Math.round((score / totalQuestions) * 100);
+      scoreValue.textContent = `${scorePercentage}%`;
+      
+      // Animate circular progress ring
+      const circumference = 2 * Math.PI * 60;
+      scoreCircleFill.style.strokeDasharray = circumference;
+      const dashoffset = circumference - (scorePercentage / 100) * circumference;
+      
+      // Trigger animations
+      setTimeout(() => {
+        scoreCircleFill.style.strokeDashoffset = dashoffset;
+      }, 100);
+
+      // Render customized score messages
+      if (scorePercentage === 100) {
+        summaryFeedbackText.textContent = "Perfect score! Outstanding work!";
+      } else if (scorePercentage >= 80) {
+        summaryFeedbackText.textContent = "Excellent job! You have a great grasp of this topic.";
+      } else if (scorePercentage >= 50) {
+        summaryFeedbackText.textContent = "Good effort! Keep practicing to improve further.";
+      } else {
+        summaryFeedbackText.textContent = "Take some time to review your sources and try again.";
+      }
+
+      // Render Student Info Summary if available
+      if (studentInfo.name || studentInfo.email) {
+        studentDetailsSummary.style.display = 'block';
+        let htmlInfo = `<strong>Participant Details:</strong><br>`;
+        if (studentInfo.name) htmlInfo += `• Name: ${studentInfo.name}<br>`;
+        if (studentInfo.email) htmlInfo += `• Email: ${studentInfo.email}<br>`;
+        if (studentInfo.class) htmlInfo += `• Class/Section: ${studentInfo.class}<br>`;
+        htmlInfo += `• Final Score: ${score}/${totalQuestions} (${scorePercentage}%)`;
+        studentDetailsSummary.innerHTML = htmlInfo;
+      }
+
+      // Render Question Reviews
+      reviewContainer.innerHTML = '';
+      userAnswers.forEach((ans, idx) => {
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        
+        const qText = document.createElement('span');
+        qText.className = 'review-question';
+        qText.textContent = `${idx + 1}. ${quizData.questions[ans.questionIndex].question}`;
+        
+        const status = document.createElement('span');
+        status.className = `review-status ${ans.isCorrect ? 'correct' : 'incorrect'}`;
+        if (ans.isCorrect) {
+          status.innerHTML = `
+            <svg class="icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Correct
+          `;
+        } else {
+          status.innerHTML = `
+            <svg class="icon" style="width: 1rem; height: 1rem;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            Incorrect
+          `;
+        }
+        
+        item.appendChild(qText);
+        item.appendChild(status);
+        reviewContainer.appendChild(item);
+      });
+
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise();
+      }
+    }
+
+    // Restart Quiz Event
+    restartQuizBtn.addEventListener('click', () => {
+      summaryScreen.style.display = 'none';
+      quizScreen.style.display = 'block';
+      startQuiz();
+    });
+
+    // Keyboard Shortcuts & Enter-key submission for user convenience
+    document.addEventListener('keydown', (event) => {
+      const isQuizVisible = getComputedStyle(quizScreen).display !== 'none';
+      const isSummaryVisible = getComputedStyle(summaryScreen).display !== 'none';
+
+      if (isQuizVisible) {
+        // Arrow Keys Navigation
+        if (event.key === 'ArrowLeft') {
+          prevQuestion();
+          return;
+        } else if (event.key === 'ArrowRight') {
+          nextQuestion();
+          return;
+        }
+
+        // Option selection using numbers 1-6 or keys A-F
+        if (!isAnswerSubmitted) {
+          const key = event.key.toLowerCase();
+          const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+          const numbers = ['1', '2', '3', '4', '5', '6'];
+          
+          let index = letters.indexOf(key);
+          if (index === -1) {
+            index = numbers.indexOf(key);
+          }
+          
+          if (index !== -1) {
+            const cards = optionsContainer.querySelectorAll('.option-card');
+            if (index < cards.length) {
+              selectOption(index);
+            }
+          }
+        }
+      }
+      
+      // Enter Key Behavior
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (isQuizVisible) {
+          if (!isAnswerSubmitted) {
+            if (!actionBtn.disabled) {
+              submitAnswer();
+            }
+          } else {
+            nextQuestion();
+          }
+        } else if (isSummaryVisible) {
+          restartQuizBtn.click();
+        }
+      }
+    });
+
+  </script>
+</body>
+</html>
